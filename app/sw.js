@@ -2,7 +2,7 @@ import { AUDIO_CACHE, respondToAudio } from '/app/offline.mjs';
 
 // Bump this name whenever the app shell changes. A new worker waits until old
 // clients close; activation removes only old shells, never deliberate downloads.
-const SHELL_CACHE = 'podbud-shell-v7';
+const SHELL_CACHE = 'podbud-shell-v8';
 const SHELL_PATHS = [
   '/', '/app/index.html', '/app/player.mjs', '/app/layouts.mjs',
   '/app/icons.mjs', '/app/style.css', '/app/handheld.css', '/app/swipe.mjs', '/app/offline.mjs',

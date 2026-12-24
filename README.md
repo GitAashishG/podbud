@@ -6,9 +6,13 @@ Podbud is a private, single-listener podcast app for desktop browsers and the iP
 
 Use Node.js 24 or later. Run `npm ci` and `npm start`, then open `http://127.0.0.1:8787/`. `npm test` runs the focused backend and offline tests. Run `npm run test:media-resume` for the browser checks covering two-client Media Session resume, mobile navigation, swipes, download progress, and offline reopen and reconnect; set `CHROME_PATH` if Chromium is installed outside the default location. The default database is inside `data/`. Set `PODBUD_DATA` to change the directory. Run `python3 -m http.server 8471 --bind 127.0.0.1` instead to browse only the original design gallery at port 8471.
 
+## Install on your device
+
+Open **Settings → Install Podbud**. On iPhone, Podbud shows the Safari steps to add it to your Home Screen. On Android and desktop, it opens the browser’s install prompt when available and shows manual steps otherwise. The option is hidden in the installed app.
+
 ## Private deployment
 
-Build the image on the Coolify host with `docker build -t podbud:0.1.6 .`, then deploy `compose.coolify.yml`. The service uses the local image. In Coolify, configure a service URL for the private hostname on container port `8787`, and set `PODBUD_ORIGIN` to the exact HTTPS origin the browser uses, without a trailing slash (for example, `https://podbud.example.com`). Keep the `/data` volume across updates and back it up with a SQLite-consistent snapshot.
+Build the image on the Coolify host with `docker build -t podbud:0.1.7 .`, then deploy `compose.coolify.yml`. The service uses the local image. In Coolify, configure a service URL for the private hostname on container port `8787`, and set `PODBUD_ORIGIN` to the exact HTTPS origin the browser uses, without a trailing slash (for example, `https://podbud.example.com`). Keep the `/data` volume across updates and back it up with a SQLite-consistent snapshot.
 
 Podbud has no account authentication. Keep the deployment behind a private network or an authenticated reverse proxy; do not expose its container port directly. Preserve the service worker’s origin when updating the app.
 

@@ -25,6 +25,7 @@ A home-hosted podcast player for one listener who currently uses Pocket Casts. O
 - Include a sleep timer, favorites and filters. Per-show speed, chapter navigation, trim silence and voice boost are outside the first release.
 - On iPhone, a shared floating dock gives Home, Library, Up Next and Downloads one-tap access in every layout. Now Playing follows the listener off Home. Pinned shows open their available episodes, newest first, with All selected. Episode-row swipes reveal actions without committing them; the same actions are available without swiping.
 - Show real download progress in Downloads and the episode surface, with a way to cancel. Downloads and saved audio remain usable on offline launch, and offline playback position syncs once the server is reachable again.
+- Settings offers **Install Podbud** with the browser install prompt when available and platform-specific instructions otherwise. It is hidden in the installed app.
 
 ## Layouts
 

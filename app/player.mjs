@@ -6,6 +6,17 @@ import {bindEpisodeSwipes} from './swipe.mjs';
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>r.querySelectorAll(s);
 const root=$('#layout'), style=$('#layout-style'), audio=$('#audio'), sheet=$('dialog'), status=$('#status'), dock=$('.app-dock');
 const handheld=matchMedia('(max-width: 719px)');
+const standalone=matchMedia('(display-mode: standalone)');
+let installPrompt=null, installed=false;
+const isInstalled=()=>installed||standalone.matches||navigator.standalone===true;
+function installationGuide(){
+  const ua=navigator.userAgent;
+  if(/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){
+    return '<ol><li>Open this page in Safari and tap <strong>Share</strong>.</li><li>Choose <strong>Add to Home Screen</strong>.</li><li>Turn on <strong>Open as Web App</strong> if offered, then tap <strong>Add</strong>.</li></ol>';
+  }
+  if(/Android/i.test(ua))return '<p>Open your browser menu and choose <strong>Install app</strong> or <strong>Add to Home screen</strong>, then follow the prompts.</p>';
+  return '<p>Look for an install icon in the address bar, or open your browser menu and choose <strong>Install Podbud</strong> if offered.</p>';
+}
 const destinations=[['home','Home','home'],['library','Library','library'],['queue','Up Next','queue'],['downloads','Downloads','download']];
 const stack=[];
 let top='home';
@@ -231,7 +242,7 @@ audio.addEventListener('error',()=>{
   note(navigator.onLine?'This episode could not play. Try refreshing the show or another episode.':'This episode isn’t saved on this device. Connect or pick a download.');drawTransport();
 });
 
-const panes={player:'Now Playing',queue:'Up Next',library:'Library',show:'Show',detail:'Episode',actions:'Episode actions',search:'Find a show',settings:'Settings',appearance:'Appearance',speed:'Playback speed',sleep:'Sleep timer',downloads:'Downloads',favorites:'Favorites'};
+const panes={player:'Now Playing',queue:'Up Next',library:'Library',show:'Show',detail:'Episode',actions:'Episode actions',search:'Find a show',settings:'Settings',install:'Install Podbud',appearance:'Appearance',speed:'Playback speed',sleep:'Sleep timer',downloads:'Downloads',favorites:'Favorites'};
 const btn=(a,t,cls='pb-tool')=>`<button class="${cls}" ${a}>${t}</button>`;
 const publishedDate=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric'});
 const downloadLabel=id=>activeDownload?.id===id?'Cancel download':saved.has(id)?'Remove download':'Download';
@@ -285,7 +296,8 @@ function panel(){
       return '<p class="pb-note">Episodes saved on this device play without a connection.</p>'+(ongoing?transfer(ongoing.id):'')+(list.length?episodeRows(list,'downloads'):activeDownload?'':savedReady?'<p class="pb-note">No saved episodes yet. Open an episode or use its actions menu to download it.</p>':'<p class="pb-note" role="status">Checking saved episodes…</p>');
     }
     case 'search':return `<form class="app-search" data-search-form><label for="query">Search for a podcast</label><input id="query" class="pb-search" name="query" value="${esc(query)}" required placeholder="Show name" maxlength="120" type="search">${btn('type="submit"'+(busy?' disabled':''),busy==='search'?'Searching…':'Search','pb-cta')}</form>`+(busy==='search'?'<p class="pb-note" role="status">Checking which results have a public audio feed…</p>':'')+results.map((r,i)=>{const followed=state.feeds.some(f=>f.url===r.url);return `<div class="app-result"><img class="app-cover" loading="lazy" src="${esc(image(r.image))}" alt=""><span><strong>${esc(r.title)}</strong><small>${esc(r.author)}</small></span>${btn(`data-follow="${i}"`+(busy||followed?' disabled':''),followed?'Following':busy===`follow:${i}`?'Following…':'Follow')}</div>`}).join('')+`<hr class="pb-hr"><form class="app-search" data-feed-form><label for="feed-url">Or paste a public RSS feed</label><input id="feed-url" class="pb-search" name="url" type="url" value="${esc(feedDraft)}" required maxlength="2048" placeholder="https://…/feed.xml">${btn('type="submit"'+(busy?' disabled':''),busy==='feed'?'Following…':'Follow')}</form>`;
-    case 'settings':return settingsField('back','Skip back')+settingsField('forward','Skip ahead')+`<label class="pb-field">Remove played downloads<input type="checkbox" data-setting="cleanup" ${state.settings.cleanup?'checked':''}></label><div class="app-tools">${tool('appearance','Appearance')}${tool('speed','Playback speed')}${tool('sleep','Sleep timer')}</div>`;
+    case 'settings':return settingsField('back','Skip back')+settingsField('forward','Skip ahead')+`<label class="pb-field">Remove played downloads<input type="checkbox" data-setting="cleanup" ${state.settings.cleanup?'checked':''}></label><div class="app-tools">${tool('appearance','Appearance')}${tool('speed','Playback speed')}${tool('sleep','Sleep timer')}</div>`+(isInstalled()?'':`<div class="app-tools">${btn('data-install','Install Podbud')}</div>`);
+    case 'install':return `<div class="pb-note">${installationGuide()}</div>`;
     case 'appearance':return `<p class="pb-note">Choose a layout for this device. Playback keeps going.</p><div class="app-layouts">${layouts.map(l=>btn(`data-layout="${l.id}" aria-pressed="${activeLayout===l.id}"`,`<strong>${l.name}</strong><small>${l.description}</small>`,'pb-choice')).join('')}</div>`;
     case 'speed':return `<div class="pb-options">${[0.8,1,1.1,1.2,1.25,1.3,1.4,1.5,1.6,1.75,2,2.5,3].map(n=>btn(`data-speed="${n}" aria-pressed="${n===state.settings.speed}"`,n+'×','pb-choice')).join('')}</div>`;
     case 'sleep':return `<p class="pb-note">${sleep===-1?'Stops at the end of the episode.':sleep>Date.now()?'Stops at '+new Date(sleep).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'.':'Off'}</p><div class="pb-options">${[[0,'Off'],[15,'15 minutes'],[30,'30 minutes'],[45,'45 minutes'],[60,'60 minutes'],[-1,'End of episode']].map(([n,t])=>btn(`data-sleep="${n}"`,t,'pb-choice')).join('')}</div>`;
@@ -357,6 +369,15 @@ document.addEventListener('click',async event=>{
   if('close'in d){closePanel();return}
   if('panelBack'in d){panelBack();return}
   if(d.tab){if(d.tab==='home')closePanel();else open(d.tab,{reset:true});return}
+  if('install'in d){
+    if(isInstalled())return;
+    if(!installPrompt){open('install');return}
+    const prompt=installPrompt;installPrompt=null;b.disabled=true;
+    try{await prompt.prompt();await prompt.userChoice}
+    catch{if(view==='settings'&&sheet.open&&!isInstalled())open('install')}
+    finally{if(view==='settings')drawPanel()}
+    return;
+  }
   if(d.view){open(d.view);return}
   if(d.detail){open('detail',{detail:d.detail});return}
   if(d.episodeMenu){open('actions',{detail:d.episodeMenu});return}
@@ -401,6 +422,17 @@ window.addEventListener('online',()=>void sync());
 window.addEventListener('pagehide',()=>{if(!paused())savePosition();if(!inFlight&&pending.length&&navigator.onLine)void request('actions',{actions:pending.slice(0,50)},{keepalive:true}).catch(()=>{})});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!paused())savePosition();void sync()}else if(Date.now()-syncedAt>3000)void sync()});
 setInterval(()=>{if(!document.hidden||pending.length)void sync()},15000);
+window.addEventListener('beforeinstallprompt',event=>{
+  event.preventDefault();
+  if(!isInstalled())installPrompt=event;
+});
+function refreshInstallOption(){
+  if(!isInstalled())return;
+  installPrompt=null;
+  if(view==='install')panelBack();else if(view==='settings')drawPanel();
+}
+window.addEventListener('appinstalled',()=>{installed=true;refreshInstallOption()});
+standalone.addEventListener('change',refreshInstallOption);
 buildDock();
 bindEpisodeSwipes(document);
 project();

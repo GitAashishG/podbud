@@ -86,6 +86,10 @@ try {
     const register=session.setActionHandler.bind(session);
     session.setActionHandler=(name,action)=>{register(name,action);handlers.set(name,action)};
     window.systemPlay=()=>handlers.get('play')();
+    // Exercise our handling with deterministic prompt outcomes, not browser UI.
+    window.addEventListener('beforeinstallprompt',event=>{
+      if(event.isTrusted){event.preventDefault();event.stopImmediatePropagation()}
+    },true);
   }`});
   await cdp('Page.navigate',{url:origin});
   const audio=`document.querySelector('audio')`;
@@ -138,6 +142,42 @@ try {
     }
   }
   await size(390);
+  await click('#layout [data-view="settings"]');
+  const spoof=(key,value)=>evaluate(`void Object.defineProperty(navigator,${JSON.stringify(key)},{value:${JSON.stringify(value)},configurable:true})`);
+  const installCheck=async pattern=>{
+    await click('dialog [data-install]');
+    assert.equal(await evaluate(`document.querySelector('#panel-title').textContent`),'Install Podbud');
+    assert.match(await evaluate(`document.querySelector('dialog .pb-body').textContent`),pattern);
+    await click('dialog [data-panel-back]');
+  };
+  await spoof('userAgent','iPhone');
+  await installCheck(/Safari.*Share.*Add to Home Screen.*Open as Web App/);
+  await spoof('standalone',true);
+  await click('dialog [data-view="appearance"]');await click('dialog [data-panel-back]');
+  assert.equal(await evaluate(`!!document.querySelector('dialog [data-install]')`),false);
+  await evaluate('delete navigator.standalone');
+  await click('dialog [data-view="appearance"]');await click('dialog [data-panel-back]');
+  await spoof('userAgent','Android');
+  await installCheck(/browser menu.*Install app.*Add to Home screen/);
+  const queuePrompt=outcome=>evaluate(`(()=>{
+    const event=new Event('beforeinstallprompt',{cancelable:true});
+    event.userChoice=Promise.resolve({outcome:${JSON.stringify(outcome)}});
+    event.prompt=()=>{window.prompted=(window.prompted||0)+1;return event.userChoice};
+    window.dispatchEvent(event);return event.defaultPrevented;
+  })()`);
+  assert.ok(await queuePrompt('dismissed'));
+  assert.equal(await evaluate('window.prompted'),undefined);
+  await click('dialog [data-install]');
+  await waitFor(`window.prompted===1&&document.querySelector('dialog [data-install]:enabled')`,'Prompt opens on tap and Settings remains after dismissal');
+  await installCheck(/browser menu/);
+  assert.ok(await queuePrompt('accepted'));
+  await click('dialog [data-install]');
+  await waitFor(`window.prompted===2&&document.querySelector('dialog [data-install]:enabled')`,'New browser prompt can be used after dismissal');
+  await evaluate(`window.dispatchEvent(new Event('appinstalled'))`);
+  assert.equal(await evaluate(`!!document.querySelector('dialog [data-install]')`),false);
+  await evaluate('delete navigator.userAgent');
+  await click('[data-tab="home"]');
+  console.log('Install settings: iPhone and Android instructions, app-only prompt on tap, dismissal fallback, and hidden when installed');
   const capture=async name=>{
     const prefix=process.env.PODBUD_SCREENSHOT_PREFIX;if(!prefix)return;
     const {data}=await cdp('Page.captureScreenshot',{format:'png'});await writeFile(`${prefix}-${name}.png`,Buffer.from(data,'base64'));
