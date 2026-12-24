@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<title>Podbud concept 2: Relay</title>
+<path fill="#233ecb" d="M0 0h512v512H0z"/>
+<g stroke="#f3f5ff" stroke-width="39" stroke-linecap="round" fill="none">
+<path d="M170 125c-77 77-77 185 0 262m172-262c77 77 77 185 0 262"/>
+<path d="M209 185c-40 41-40 101 0 142m94-142c40 41 40 101 0 142"/>
+</g>
+<circle cx="256" cy="256" r="29" fill="#ffdb6f"/>
+</svg>

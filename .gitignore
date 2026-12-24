@@ -1,0 +1,6 @@
+node_modules/
+data/
+.env
+.env.*
+compose.coolify.local.yml
+.DS_Store

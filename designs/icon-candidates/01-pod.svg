@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<title>Podbud concept 1: the Pod</title>
+<path fill="#163e32" d="M0 0h512v512H0z"/>
+<path fill="#d5ed9b" fill-rule="evenodd" d="M359 116c23-3 40 14 38 36-8 125-61 212-166 243-49 14-99-9-112-54-16-53 16-105 59-137 48-36 106-66 181-88Zm-97 101c-8-4-16 0-16 9v79c0 9 8 13 16 9l69-40c7-4 7-14 0-18l-69-39Z"/>
+<path d="M153 315c14 20 31 31 50 34" stroke="#85aa65" stroke-width="12" stroke-linecap="round" fill="none"/>
+</svg>

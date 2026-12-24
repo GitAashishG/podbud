@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Podbud — Knot</title>
+  <defs>
+    <linearGradient id="acid" x1="0" y1="0" x2="0.85" y2="1">
+      <stop stop-color="#DEFF08"/>
+      <stop offset="0.54" stop-color="#C2FF00"/>
+      <stop offset="1" stop-color="#A6FF06"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#acid)" d="M0 0H512V512H0Z"/>
+  <path fill="#0B0C09" transform="translate(256 256) rotate(-16) scale(.89) skewX(20)" d="
+    M-119-42 H119
+    C137-42 147-54 147-73
+    C147-92 137-104 119-104
+    C101-104 92-92 92-73
+    V-64 H12 V-73
+    C12-139 55-184 119-184
+    C184-184 227-139 227-73
+    C227-5 183 42 119 42
+    H-119
+    C-137 42-147 54-147 73
+    C-147 92-137 104-119 104
+    C-101 104-92 92-92 73
+    V64 H-12 V73
+    C-12 139-55 184-119 184
+    C-184 184-227 139-227 73
+    C-227 5-183-42-119-42 Z
+    M12 64 H92 V130 L12 196 Z
+    M-12-64 H-92 V-130 L-12-196 Z"/>
+</svg>

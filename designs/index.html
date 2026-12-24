@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Podbud — Index</title>
+  <link rel="stylesheet" href="../assets/prototype.css">
+  <script defer src="../assets/prototype.js"></script>
+  <style>
+    :root {
+      --bg: #f7f7f1;
+      --ink: #11151c;
+      --muted: #515965;
+      --paper: #fffffc;
+      --line: #b4b8bf;
+      --accent: #123fda;
+      --on-accent: #ffffff;
+      --ix-lapis: var(--accent);
+      --ix-chalk: var(--on-accent);
+      --ix-track: #7998f3;
+      --ix-clear: transparent;
+      --ix-sans: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      --ix-mono: 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+      --ix-gutter: clamp(12px, 4.6vw, 32px);
+      --ix-rail: 0px;
+      --ix-nav-height: 72px;
+      --ix-safe-b: env(safe-area-inset-bottom, 0px);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --bg: #10131b;
+        --ink: #f5f6fc;
+        --muted: #bdc4d4;
+        --paper: #1a1f2a;
+        --line: #505869;
+        --accent: #a7beff;
+        --on-accent: #0b183b;
+        --ix-lapis: #183dc2;
+        --ix-chalk: #fafbff;
+        --ix-track: #809af3;
+      }
+    }
+    .ix-page {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 400 16px/1.3 var(--ix-sans);
+      -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100%;
+    }
+    .ix-shell, .ix-shell *, .ix-shell *::before, .ix-shell *::after { box-sizing: border-box; }
+    .ix-shell {
+      min-height: 100svh;
+      padding: env(safe-area-inset-top, 0px) max(var(--ix-gutter), env(safe-area-inset-right, 0px)) calc(var(--ix-nav-height) + var(--ix-safe-b) + 22px) calc(var(--ix-rail) + max(var(--ix-gutter), env(safe-area-inset-left, 0px)));
+    }
+    .ix-shell :is(button, a) {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-width: 44px;
+      min-height: 44px;
+      border: 0;
+      border-radius: 0;
+      padding: 0;
+      margin: 0;
+      background: var(--ix-clear);
+      color: inherit;
+      font: inherit;
+      text-decoration: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: var(--ix-clear);
+    }
+    .ix-shell :is(button, a, input):focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+    .ix-shell :is(button, a):active { opacity: .76; }
+    .ix-icon { display: inline-grid; flex: none; place-items: center; line-height: 0; }
+    .ix-icon svg { display: block; width: var(--ix-icon-size, 23px); height: var(--ix-icon-size, 23px); }
+    .ix-symbols { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .ix-mark { width: 40px; height: 36px; flex: none; fill: currentColor; }
+    .ix-nav {
+      position: fixed;
+      inset: auto 0 0;
+      z-index: 5;
+      display: flex;
+      align-items: stretch;
+      height: calc(var(--ix-nav-height) + var(--ix-safe-b));
+      padding: 0 max(4px, env(safe-area-inset-right, 0px)) var(--ix-safe-b) max(4px, env(safe-area-inset-left, 0px));
+      background: var(--ix-lapis);
+      color: var(--ix-chalk);
+    }
+    .ix-nav .ix-mark { display: none; }
+    .ix-nav .ix-dest {
+      flex: 1 1 0;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: -.025em;
+      line-height: 1.1;
+      --ix-icon-size: 24px;
+    }
+    .ix-nav .ix-dest:focus-visible { outline-offset: -4px; }
+    .ix-nav .ix-current {
+      background: var(--bg);
+      color: var(--accent);
+      margin: 0 0 7px 3px;
+      padding-top: 7px;
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+    }
+    .ix-head, .ix-desk { width: 100%; max-width: 1320px; margin-inline: auto; }
+    .ix-head { display: flex; align-items: center; justify-content: space-between; min-height: 80px; gap: 8px; }
+    .ix-name {
+      display: flex;
+      gap: 9px;
+      align-items: center;
+      margin: 0;
+      font-size: clamp(30px, 8.6vw, 38px);
+      font-weight: 750;
+      letter-spacing: -.072em;
+      line-height: 1;
+    }
+    .ix-name .ix-mark { color: var(--accent); width: 36px; height: 32px; }
+    .ix-head .ix-return { color: var(--muted); font-size: 14px; font-weight: 500; gap: 6px; letter-spacing: -.02em; }
+    .ix-return svg { width: 17px; height: 17px; }
+    .ix-return:focus-visible, .ix-return:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .ix-desk {
+      display: grid;
+      grid-template-areas: 'player' 'pins' 'queue';
+      grid-template-columns: minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+    .ix-file { grid-area: player; min-width: 0; container-type: inline-size; }
+    .ix-file .ix-tab {
+      position: relative;
+      isolation: isolate;
+      display: flex;
+      width: max-content;
+      min-height: 46px;
+      padding: 2px 26px 0 clamp(16px, 5.4cqi, 34px);
+      gap: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -.025em;
+      color: var(--ix-chalk);
+    }
+    .ix-tab::before, .ix-tab::after { content: ''; position: absolute; inset-block: 0; z-index: -1; background: var(--ix-lapis); }
+    .ix-tab::before { inset-inline: 0 -12px; clip-path: polygon(0 0, calc(100% - 32px) 0, 100% 100%, 0 100%); }
+    .ix-tab::after { right: -2px; width: 8px; transform: skewX(35deg); box-shadow: 13px 0 var(--ix-lapis); }
+    .ix-file .ix-tab:focus-visible { outline-offset: -5px; }
+    .ix-tab svg { width: 18px; height: 18px; }
+    .ix-player {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) clamp(74px, 26cqi, 126px);
+      grid-template-areas: 'meta art' 'time time' 'actions actions';
+      align-items: center;
+      column-gap: clamp(10px, 3.4cqi, 24px);
+      row-gap: 8px;
+      padding: clamp(16px, 5.4cqi, 34px);
+      background: var(--ix-lapis);
+      color: var(--ix-chalk);
+    }
+    .ix-meta { grid-area: meta; min-width: 0; overflow-wrap: anywhere; }
+    .ix-show { display: block; font-size: clamp(15px, 4.6cqi, 21px); font-weight: 500; letter-spacing: -.027em; line-height: 1.16; }
+    .ix-title {
+      margin: 7px 0 0 -.045em;
+      color: inherit;
+      font-size: clamp(36px, 13cqi, 66px);
+      line-height: .99;
+      font-weight: 700;
+      letter-spacing: -.065em;
+      text-wrap: balance;
+    }
+    .ix-jacket { grid-area: art; display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+    .ix-player .ix-actions {
+      grid-area: actions;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0;
+      --ix-icon-size: clamp(24px, 8.2cqi, 30px);
+    }
+    .ix-actions .ix-toggle {
+      background: var(--ix-chalk);
+      color: var(--ix-lapis);
+      border-radius: 3px;
+      min-height: clamp(48px, 14.5cqi, 56px);
+      width: clamp(112px, 40cqi, 166px);
+      font-size: clamp(17px, 5.3cqi, 21px);
+      font-weight: 700;
+      letter-spacing: -.035em;
+      gap: 8px;
+      --ix-icon-size: clamp(19px, 6.2cqi, 24px);
+    }
+    .ix-actions .ix-toggle:focus-visible { outline-color: var(--ix-chalk); }
+    .ix-actions .ix-skip { width: clamp(44px, 14cqi, 54px); min-height: 48px; }
+    .ix-actions .ix-rate { font-size: clamp(17px, 5cqi, 20px); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+    .ix-timeline {
+      grid-area: time;
+      display: flex;
+      align-items: center;
+      gap: clamp(9px, 3cqi, 16px);
+      font: 500 clamp(12px, 3.8cqi, 15px)/1 var(--ix-mono);
+      letter-spacing: -.035em;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .ix-track { display: grid; align-items: center; flex: 1; min-width: 0; }
+    .ix-meter, .ix-seek { grid-area: 1/1; display: block; width: 100%; min-width: 0; margin: 0; padding: 0; appearance: none; border: none; }
+    .ix-meter { background: var(--ix-track); color: var(--ix-chalk); height: 4px; }
+    .ix-meter::-webkit-progress-bar { background: var(--ix-track); }
+    .ix-meter::-webkit-progress-value { background: var(--ix-chalk); }
+    .ix-meter::-moz-progress-bar { background: var(--ix-chalk); }
+    .ix-seek { height: 44px; background: var(--ix-clear); color: var(--ix-chalk); cursor: pointer; }
+    .ix-seek::-webkit-slider-thumb { appearance: none; width: 15px; height: 15px; background: var(--ix-chalk); border-radius: 50%; }
+    .ix-seek::-moz-range-thumb { width: 15px; height: 15px; border: 0; background: var(--ix-chalk); border-radius: 50%; }
+    .ix-seek::-moz-range-track { background: var(--ix-clear); }
+    @container (min-width: 540px) {
+      .ix-player {
+        grid-template-areas: 'meta art' 'actions art' 'time time';
+        grid-template-columns: minmax(0, 1fr) 25cqi;
+        padding-bottom: 13px;
+        padding-top: clamp(22px, 3.7cqi, 34px);
+        row-gap: 12px;
+      }
+      .ix-title { font-size: clamp(49px, 9.6cqi, 86px); margin-top: 9px; }
+      .ix-player .ix-actions { align-self: end; justify-content: flex-start; gap: clamp(4px, 1.5cqi, 16px); }
+      .ix-actions .ix-toggle { width: clamp(134px, 21cqi, 174px); margin-right: 1cqi; }
+      .ix-actions .ix-rate { margin-left: 1cqi; min-width: 50px; }
+      .ix-timeline { padding-top: 3px; }
+    }
+    .ix-pins {
+      grid-area: pins;
+      --ix-art: clamp(48px, 15.4vw, 64px);
+      --ix-space: clamp(9px, 3vw, 14px);
+      --ix-tools: 88px;
+    }
+    .ix-h2 { font-size: clamp(25px, 6.8vw, 32px); font-weight: 700; letter-spacing: -.052em; line-height: 1.12; margin: 0; }
+    .ix-columns { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; padding-bottom: 12px; border-bottom: 2px solid var(--ink); }
+    .ix-legend { color: var(--muted); font-size: 14px; font-weight: 500; letter-spacing: -.015em; }
+    .ix-record { display: grid; grid-template-columns: minmax(0, 1fr) var(--ix-tools); align-items: center; border-bottom: 1px solid var(--line); }
+    .ix-record .ix-detail {
+      display: grid;
+      grid-template-columns: var(--ix-art) minmax(0, 1fr);
+      grid-template-areas: 'art name' 'art episode' 'art duration';
+      column-gap: var(--ix-space);
+      row-gap: 2px;
+      justify-items: start;
+      align-content: center;
+      text-align: left;
+      padding: 14px 3px 14px 0;
+      min-height: 92px;
+      overflow-wrap: anywhere;
+    }
+    .ix-detail .ix-cover { grid-area: art; width: var(--ix-art); height: var(--ix-art); display: block; object-fit: cover; }
+    .ix-podcast { grid-area: name; font-size: clamp(17px, 4.7vw, 20px); font-weight: 700; letter-spacing: -.04em; line-height: 1.15; }
+    .ix-episode { grid-area: episode; font-size: clamp(14px, 3.95vw, 17px); letter-spacing: -.025em; line-height: 1.25; }
+    .ix-duration { grid-area: duration; color: var(--muted); font: 400 13px/1.25 var(--ix-mono); letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+    .ix-tools { display: flex; align-items: center; justify-content: space-between; color: var(--accent); }
+    .ix-tools .ix-add { --ix-icon-size: 23px; }
+    .ix-tools .ix-start { border-radius: 50%; background: var(--accent); color: var(--on-accent); --ix-icon-size: 20px; }
+    .ix-tools .ix-start:focus-visible { outline-color: var(--accent); }
+    .ix-queue { grid-area: queue; min-width: 0; }
+    .ix-queue .ix-queue-link { display: flex; width: 100%; min-height: 46px; padding-bottom: 9px; gap: 12px; border-bottom: 2px solid var(--ink); }
+    .ix-count { color: var(--accent); font: 500 18px/1 var(--ix-mono); }
+    .ix-queue-link .ix-icon { color: var(--accent); margin-left: auto; --ix-icon-size: 26px; }
+    .ix-entries { max-height: 324px; overflow: auto; scrollbar-width: thin; }
+    .ix-entries > * { min-height: 92px; }
+    @media (max-width: 719px) {
+      .ix-queue { display: none; }
+    }
+    @media (min-width: 720px) {
+      :root { --ix-rail: 92px; --ix-gutter: clamp(26px, 3.6vw, 60px); --ix-nav-height: 0px; }
+      .ix-shell { padding-bottom: max(42px, var(--ix-safe-b)); }
+      .ix-nav {
+        inset: 0 auto 0 0;
+        width: calc(var(--ix-rail) + env(safe-area-inset-left, 0px));
+        height: auto;
+        padding: env(safe-area-inset-top, 0px) 0 max(14px, var(--ix-safe-b)) env(safe-area-inset-left, 0px);
+        flex-direction: column;
+        overflow-y: auto;
+      }
+      .ix-nav .ix-mark { display: block; margin: 34px auto 38px; width: 48px; height: 40px; }
+      .ix-nav .ix-dest { flex: none; margin: 0; height: 82px; font-size: 13px; gap: 7px; }
+      .ix-nav .ix-current {
+        margin-left: 9px;
+        padding: 0 9px 0 0;
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 15px 100%, 0 calc(100% - 15px));
+      }
+      .ix-nav .ix-settings { margin-top: auto; }
+      .ix-head { min-height: 108px; }
+      .ix-name { font-size: 43px; }
+      .ix-name .ix-mark { display: none; }
+      .ix-head .ix-return { font-size: 15px; gap: 9px; }
+      .ix-desk { gap: 36px; }
+      .ix-pins { --ix-art: 64px; --ix-space: 18px; --ix-tools: 104px; --ix-show-col: 40%; }
+      .ix-columns { display: grid; grid-template-columns: var(--ix-show-col) 1fr; margin: 0; gap: 0; padding-bottom: 16px; }
+      .ix-legend { font-size: 16px; }
+      .ix-record .ix-detail {
+        grid-template-columns: calc(var(--ix-art) + var(--ix-space)) calc(var(--ix-show-col) + var(--ix-tools) * .4 - var(--ix-art) - var(--ix-space)) minmax(0, 1fr) auto;
+        grid-template-areas: 'art name episode duration';
+        gap: 0;
+        padding: 16px 0;
+      }
+      .ix-podcast { padding-right: 14px; font-size: clamp(18px, 1.65vw, 24px); }
+      .ix-episode { padding-right: 14px; font-size: clamp(16px, 1.45vw, 21px); }
+      .ix-duration { font-size: 15px; padding-right: clamp(12px, 3.5vw, 64px); }
+      .ix-tools .ix-start { width: 48px; height: 48px; --ix-icon-size: 22px; }
+    }
+    @media (min-width: 1100px) {
+      .ix-desk {
+        grid-template-areas: 'player queue' 'pins pins';
+        grid-template-columns: minmax(0, 2.05fr) minmax(328px, 1fr);
+        column-gap: clamp(32px, 3.8vw, 64px);
+        row-gap: clamp(38px, 3.1vw, 54px);
+      }
+      .ix-pins { --ix-art: 68px; --ix-space: 23px; --ix-tools: 124px; }
+      .ix-entries { max-height: clamp(246px, 20vw, 310px); }
+      .ix-entries > * { min-height: clamp(96px, 7.8vw, 120px); }
+    }
+    @media (min-width: 720px) and (max-width: 900px) {
+      .ix-pins { --ix-art: 48px; --ix-space: 10px; --ix-tools: 92px; }
+      .ix-duration { padding-right: 8px; font-size: 13px; }
+    }
+    @media (hover: hover) {
+      .ix-detail:hover .ix-episode, .ix-queue-link:hover .ix-h2 { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+      .ix-nav .ix-dest:not(.ix-current):hover, .ix-skip:hover, .ix-rate:hover { text-decoration: underline; text-underline-offset: 4px; }
+    }
+  </style>
+</head>
+<body class="ix-page">
+  <div class="ix-shell" id="ix-home">
+    <svg class="ix-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="ix-folder" viewBox="0 0 48 40">
+        <path fill-rule="evenodd" d="M1 3h17l8 12h21v22H1V3Zm6 18v4h14v-4H7Zm15-18h6l8 12h-6L22 3Zm10 0h6l8 12h-6L32 3Z"/>
+      </symbol>
+    </svg>
+    <nav class="ix-nav" aria-label="Main">
+      <svg class="ix-mark" aria-hidden="true"><use href="#ix-folder"/></svg>
+      <a class="ix-dest ix-current" href="#ix-home" aria-current="page"><span class="ix-icon" data-icon="home" aria-hidden="true"></span>Home</a>
+      <button class="ix-dest" data-view="search"><span class="ix-icon" data-icon="search" aria-hidden="true"></span>Search</button>
+      <button class="ix-dest" data-view="queue"><span class="ix-icon" data-icon="queue" aria-hidden="true"></span>Up next</button>
+      <button class="ix-dest" data-view="library"><span class="ix-icon" data-icon="library" aria-hidden="true"></span>Library</button>
+      <button class="ix-dest ix-settings" data-view="settings"><span class="ix-icon" data-icon="settings" aria-hidden="true"></span>Settings</button>
+    </nav>
+    <header class="ix-head">
+      <h1 class="ix-name"><svg class="ix-mark" aria-hidden="true"><use href="#ix-folder"/></svg>Podbud</h1>
+      <a class="ix-return" href="../index.html"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M18 10H2m7-7-7 7 7 7"/></svg>All designs</a>
+    </header>
+    <main class="ix-desk">
+      <section class="ix-file" data-player-slot aria-label="Current episode">
+        <button class="ix-tab" data-view="player">Open player<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 17 17 3M5 3h12v12"/></svg></button>
+        <div class="ix-player">
+          <div class="ix-meta">
+            <span class="ix-show" data-bind="show">This American Life</span>
+            <h2 class="ix-title" data-bind="title">129 Cars</h2>
+          </div>
+          <img class="ix-jacket" data-bind="cover" src="../assets/cars.svg" alt="">
+          <div class="ix-timeline">
+            <span data-bind="position">18:42</span>
+            <div class="ix-track">
+              <progress class="ix-meter" data-bind="progress" value="1122" max="3600" aria-label="Episode progress" aria-hidden="true"></progress>
+              <input class="ix-seek" type="range" data-seek aria-label="Seek in episode" min="0" max="3600" value="1122">
+            </div>
+            <span data-bind="remaining">41 min left</span>
+          </div>
+          <div class="ix-actions">
+            <button class="ix-toggle" data-action="toggle"><span class="ix-icon" data-bind="playIcon" aria-hidden="true"></span><span data-bind="playLabel">Resume</span></button>
+            <button class="ix-skip" data-action="back" aria-label="Skip back"><span class="ix-icon" data-icon="back" aria-hidden="true"></span></button>
+            <button class="ix-skip" data-action="forward" aria-label="Skip forward"><span class="ix-icon" data-icon="forward" aria-hidden="true"></span></button>
+            <button class="ix-rate" data-view="speed" aria-label="Change playback speed"><span data-bind="speed">1.3×</span></button>
+          </div>
+        </div>
+      </section>
+      <section class="ix-pins" aria-labelledby="ix-pins-title">
+        <div class="ix-columns">
+          <h2 class="ix-h2" id="ix-pins-title">Pinned shows</h2>
+          <span class="ix-legend">Latest episode</span>
+        </div>
+        <article class="ix-record">
+          <button class="ix-detail" data-detail="morning">
+            <img class="ix-cover" src="../assets/morning.svg" alt="">
+            <strong class="ix-podcast">Daybreak</strong>
+            <span class="ix-episode">The city before six</span>
+            <span class="ix-duration">24 min</span>
+          </button>
+          <div class="ix-tools">
+            <button class="ix-add" data-queue="morning" aria-label="Queue The city before six"><span class="ix-icon" data-icon="plus" aria-hidden="true"></span></button>
+            <button class="ix-start" data-play="morning" aria-label="Play The city before six"><span class="ix-icon" data-icon="play" aria-hidden="true"></span></button>
+          </div>
+        </article>
+        <article class="ix-record">
+          <button class="ix-detail" data-detail="field">
+            <img class="ix-cover" src="../assets/field.svg" alt="">
+            <strong class="ix-podcast">Fieldwork</strong>
+            <span class="ix-episode">A map made by ear</span>
+            <span class="ix-duration">38 min</span>
+          </button>
+          <div class="ix-tools">
+            <button class="ix-add" data-queue="field" aria-label="Queue A map made by ear"><span class="ix-icon" data-icon="plus" aria-hidden="true"></span></button>
+            <button class="ix-start" data-play="field" aria-label="Play A map made by ear"><span class="ix-icon" data-icon="play" aria-hidden="true"></span></button>
+          </div>
+        </article>
+        <article class="ix-record">
+          <button class="ix-detail" data-detail="long">
+            <img class="ix-cover" src="../assets/long.svg" alt="">
+            <strong class="ix-podcast">The Long View</strong>
+            <span class="ix-episode">The work of noticing</span>
+            <span class="ix-duration">52 min</span>
+          </button>
+          <div class="ix-tools">
+            <button class="ix-add" data-queue="long" aria-label="Queue The work of noticing"><span class="ix-icon" data-icon="plus" aria-hidden="true"></span></button>
+            <button class="ix-start" data-play="long" aria-label="Play The work of noticing"><span class="ix-icon" data-icon="play" aria-hidden="true"></span></button>
+          </div>
+        </article>
+      </section>
+      <section class="ix-queue" aria-labelledby="ix-queue-title">
+        <h2 class="ix-h2" id="ix-queue-title"><button class="ix-queue-link" data-view="queue">Up next <span class="ix-count" data-bind="queueCount">2</span><span class="ix-icon" data-icon="arrow" aria-hidden="true"></span></button></h2>
+        <div class="ix-entries" data-list="queue"></div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,17 @@
+services:
+  podbud:
+    image: podbud:0.1.6
+    pull_policy: never
+    environment:
+      PODBUD_ORIGIN: ${PODBUD_ORIGIN:?Set the private HTTPS origin}
+    volumes:
+      - podbud-data:/data
+    restart: unless-stopped
+    init: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 256m
+    pids_limit: 64
+    cpus: 0.75
+volumes:
+  podbud-data:

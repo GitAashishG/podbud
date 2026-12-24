@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Podbud — Sleeve</title>
+  <link rel="stylesheet" href="../assets/prototype.css">
+  <script defer src="../assets/prototype.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #fff0bc;
+      --ink: #301d15;
+      --muted: #70503a;
+      --paper: #fff8df;
+      --line: #c7ab78;
+      --accent: #ba3921;
+      --on-accent: #fff9e8;
+      --sl-focus: #94301a;
+      --sl-vinyl: #211914;
+      --sl-rim: #110f0d;
+      --sl-band: #40342c;
+      --sl-glint: #fff3cf;
+      --sl-label: #e95632;
+      --sl-ivory: #fff0bc;
+      --sl-shadow: #4c210e38;
+      --sl-edge: #311b1442;
+      --sl-clear: transparent;
+      --sl-sans: 'Avenir Next', Avenir, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      --sl-serif: Georgia, 'Times New Roman', serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --bg: #241a15;
+        --ink: #fff0c0;
+        --muted: #d9bb97;
+        --paper: #36261e;
+        --line: #745543;
+        --accent: #ff8967;
+        --on-accent: #30190f;
+        --sl-focus: #ffac87;
+        --sl-shadow: #09050480;
+      }
+    }
+    .sl-body { margin: 0; background: var(--bg); color: var(--ink); font: 500 1rem/1.4 var(--sl-sans); -webkit-font-smoothing: antialiased; }
+    .sl-wrap, .sl-wrap * { box-sizing: border-box; }
+    .sl-wrap {
+      --sl-gutter: clamp(16px, 5vw, 72px);
+      width: min(100%, calc(1104px + 2 * var(--sl-gutter)));
+      margin-inline: auto;
+      padding: env(safe-area-inset-top, 0px) max(var(--sl-gutter), env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(var(--sl-gutter), env(safe-area-inset-left, 0px));
+    }
+    .sl-wrap button, .sl-wrap a {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 9px; min-height: 44px; min-width: 44px; margin: 0; padding: 0;
+      border: 0; background: none; color: inherit; text-decoration: none;
+      font: 700 16px/1.2 var(--sl-sans); letter-spacing: -.025em;
+      cursor: pointer; touch-action: manipulation;
+    }
+    .sl-wrap :focus-visible { outline: 3px solid var(--sl-focus); outline-offset: 4px; }
+    .sl-wrap button:active { opacity: .78; }
+    .sl-icon, .sl-icon svg { display: block; width: var(--sl-size, 23px); height: var(--sl-size, 23px); flex: none; }
+    .sl-header, .sl-nav, .sl-section-head, .sl-time, .sl-actions, .sl-brand, .sl-caption, .sl-tools { display: flex; align-items: center; }
+    .sl-header, .sl-section-head, .sl-time { justify-content: space-between; }
+    .sl-header { min-height: 80px; border-bottom: 1px solid var(--line); }
+    .sl-brand { gap: 9px; font-weight: 850; font-size: 31px; letter-spacing: -.078em; line-height: 1; }
+    .sl-brand svg { width: 45px; height: auto; display: block; }
+    .sl-nav { gap: 6px; }
+    .sl-nav .sl-next { padding-inline: 6px; }
+    .sl-nav .sl-next::after { content: ''; height: 22px; border-right: 1px solid var(--line); margin-left: 15px; }
+    .sl-nav .sl-round { border-radius: 50%; }
+    .sl-now { display: grid; grid-template-columns: 47% 1fr; align-items: center; gap: 3%; padding-block: clamp(34px, 3.1vw, 46px); }
+    .sl-now .sl-turntable {
+      display: block; position: relative; width: 85%; max-width: 436px; aspect-ratio: 1.51;
+      margin-inline: auto; isolation: isolate;
+    }
+    .sl-record { position: absolute; right: 0; top: 1%; height: 98%; width: auto; filter: drop-shadow(2px 5px 3px var(--sl-shadow)); }
+    .sl-grooves { fill: none; stroke: var(--sl-band); stroke-width: 1.2; }
+    .sl-jacket { position: relative; display: block; aspect-ratio: 1; box-shadow: 0 1px 2px var(--sl-edge), 0 5px 9px -3px var(--sl-shadow); }
+    .sl-jacket img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .sl-jacket::after {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      box-shadow: inset 1px 1px 0 var(--sl-edge), inset -1px -1px 0 var(--sl-edge), inset 4px 0 0 var(--sl-shadow);
+    }
+    .sl-turntable .sl-jacket {
+      height: 100%; width: auto; transform: rotate(-4deg); transform-origin: center;
+      box-shadow: 0 1px 2px var(--sl-edge), 2px 6px 6px -4px var(--sl-shadow), 1px 16px 20px -9px var(--sl-shadow);
+    }
+    .sl-info { min-width: 0; padding-right: 3%; }
+    .sl-show { margin: 0 0 5px; color: var(--accent); font-size: clamp(17px, 1.5vw, 21px); line-height: 1.3; font-weight: 750; letter-spacing: -.035em; }
+    .sl-title, .sl-section-head h2 { margin: 0; font-family: var(--sl-serif); font-weight: 700; color: var(--ink); }
+    .sl-title { font-size: clamp(56px, 6.4vw, 90px); letter-spacing: -.068em; line-height: 1.02; text-wrap: balance; overflow-wrap: anywhere; }
+    .sl-timeline { margin: 15px 0 23px; }
+    .sl-scrub { position: relative; height: 44px; }
+    .sl-scrub .sl-progress, .sl-scrub .sl-range { position: absolute; inset: 0; width: 100%; margin: auto; padding: 0; appearance: none; -webkit-appearance: none; border: 0; }
+    .sl-scrub .sl-progress { display: block; height: 5px; border-radius: 5px; overflow: hidden; background: var(--line); color: var(--accent); }
+    .sl-progress::-webkit-progress-bar { background: var(--line); }
+    .sl-progress::-webkit-progress-value { background: var(--accent); }
+    .sl-progress::-moz-progress-bar { background: var(--accent); }
+    .sl-scrub .sl-range { height: 44px; cursor: pointer; background: var(--sl-clear); accent-color: var(--accent); }
+    .sl-range::-webkit-slider-runnable-track { background: var(--sl-clear); }
+    .sl-range::-moz-range-track { background: var(--sl-clear); }
+    .sl-range::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 16px; height: 16px; border: 0; border-radius: 50%; background: var(--accent); }
+    .sl-range::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: var(--accent); }
+    .sl-time { font-size: 14px; font-weight: 650; line-height: 1.35; margin-top: -6px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .sl-actions { gap: clamp(8px, 1.2vw, 18px); }
+    .sl-actions .sl-resume { flex: 1; max-width: 234px; min-height: 62px; border-radius: 40px; font-size: 21px; letter-spacing: -.035em; gap: 12px; background: var(--accent); color: var(--on-accent); }
+    .sl-resume .sl-icon { --sl-size: 24px; }
+    .sl-actions .sl-skip { --sl-size: 30px; width: 48px; height: 48px; border-radius: 50%; }
+    .sl-actions .sl-speed { margin-left: auto; min-width: 68px; border: 1px solid var(--line); border-radius: 30px; font-variant-numeric: tabular-nums; font-size: 17px; }
+    .sl-pins { border-top: 1px solid var(--line); }
+    .sl-section-head { padding: 22px 0 19px; }
+    .sl-section-head h2 { font-size: 37px; letter-spacing: -.055em; line-height: 1.15; }
+    .sl-section-head .sl-library { --sl-size: 17px; gap: 5px; }
+    .sl-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 4vw, 54px); }
+    .sl-tile { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) 48px; grid-template-rows: auto 1fr; column-gap: 16px; row-gap: 16px; }
+    .sl-tile .sl-detail { display: grid; grid-area: 1 / 1 / 3 / -1; grid-template-columns: subgrid; grid-template-rows: subgrid; min-width: 0; text-align: left; }
+    .sl-detail .sl-jacket { grid-area: 1 / 1; align-self: start; }
+    .sl-detail:focus-visible .sl-jacket { outline: 3px solid var(--sl-focus); outline-offset: 4px; }
+    .sl-caption { grid-area: 2 / 1 / 3 / -1; flex-wrap: wrap; align-content: flex-start; gap: 3px 0; text-align: left; }
+    .sl-name { width: 100%; font-size: 22px; font-weight: 800; line-height: 1.2; letter-spacing: -.045em; }
+    .sl-episode, .sl-length { font-weight: 550; font-size: 15px; line-height: 1.4; color: var(--muted); letter-spacing: -.015em; }
+    .sl-length { display: inline-flex; align-items: center; white-space: nowrap; }
+    .sl-length::before { content: ''; width: 3px; height: 3px; margin: 0 9px; background: currentColor; border-radius: 50%; }
+    .sl-tools { flex-direction: column; grid-area: 1 / 2; gap: 8px; }
+    .sl-num { margin-bottom: auto; font: italic 27px/1.1 var(--sl-serif); color: var(--muted); letter-spacing: -.05em; font-variant-numeric: lining-nums; }
+    .sl-tools .sl-play { background: var(--ink); color: var(--bg); border-radius: 50%; width: 48px; height: 48px; --sl-size: 21px; }
+    .sl-tools .sl-add { --sl-size: 23px; border-radius: 50%; }
+    .sl-footer { padding-top: 26px; text-align: center; }
+    .sl-footer .sl-index { color: var(--muted); font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+    @media (hover: hover) {
+      .sl-wrap .sl-round:hover, .sl-wrap .sl-skip:hover, .sl-wrap .sl-speed:hover, .sl-wrap .sl-add:hover { background: var(--paper); }
+      .sl-wrap .sl-library:hover, .sl-wrap .sl-next:hover, .sl-wrap .sl-detail:hover .sl-name, .sl-wrap .sl-index:hover { color: var(--accent); }
+      .sl-tools .sl-play:hover { background: var(--accent); color: var(--on-accent); }
+    }
+    @media (min-width: 761px) and (max-width: 980px) {
+      .sl-now { grid-template-columns: 45% 1fr; gap: 4%; }
+      .sl-now .sl-turntable { width: 93%; }
+      .sl-info { padding-right: 0; }
+      .sl-timeline { margin: 9px 0 17px; }
+      .sl-actions { gap: 6px; }
+      .sl-actions .sl-resume { font-size: 18px; min-height: 54px; }
+      .sl-actions .sl-speed { min-width: 56px; }
+      .sl-tile { column-gap: 10px; }
+      .sl-tools { gap: 3px; }
+      .sl-caption { flex-direction: column; align-items: flex-start; }
+      .sl-length::before { display: none; }
+    }
+    @media (max-width: 760px) {
+      .sl-wrap { max-width: 556px; }
+      .sl-header { min-height: 65px; }
+      .sl-brand { gap: 6px; font-size: 26px; }
+      .sl-brand svg { width: 37px; }
+      .sl-nav { gap: 0; margin-right: -7px; }
+      .sl-nav .sl-next { gap: 6px; padding: 0 8px 0 0; font-size: 15px; }
+      .sl-nav .sl-next::after { display: none; }
+      .sl-nav .sl-icon { --sl-size: 21px; }
+      .sl-now { display: flex; flex-direction: column; gap: 23px; padding: 27px 0 24px; }
+      .sl-now .sl-turntable { width: min(82%, 336px); }
+      .sl-info { width: 100%; padding: 0; text-align: center; }
+      .sl-show { font-size: 17px; margin-bottom: 2px; }
+      .sl-title { font-size: clamp(44px, 14vw, 63px); line-height: 1.04; }
+      .sl-timeline { margin: 4px 0 15px; }
+      .sl-time { font-size: 13px; margin-top: -7px; }
+      .sl-actions { gap: 9px; }
+      .sl-actions .sl-resume { min-height: 55px; max-width: none; font-size: 19px; gap: 8px; }
+      .sl-resume .sl-icon { --sl-size: 21px; }
+      .sl-actions .sl-skip { --sl-size: 27px; width: 44px; }
+      .sl-actions .sl-speed { min-width: 59px; font-size: 16px; }
+      .sl-section-head { padding: 10px 0 3px; }
+      .sl-section-head h2 { font-size: 29px; }
+      .sl-section-head .sl-library { font-size: 15px; gap: 3px; }
+      .sl-gallery { display: block; }
+      .sl-tile { grid-template-columns: clamp(69px, 19.5vw, 86px) minmax(0, 1fr) auto; grid-template-rows: auto; align-items: center; gap: 10px; padding-block: 12px; }
+      .sl-tile + .sl-tile { border-top: 1px solid var(--line); }
+      .sl-tile .sl-detail { grid-area: 1 / 1 / 2 / 3; justify-content: stretch; }
+      .sl-detail .sl-jacket { align-self: center; }
+      .sl-caption { grid-area: 1 / 2; gap: 2px; flex-direction: column; align-items: flex-start; }
+      .sl-name { font-size: 17px; }
+      .sl-episode { font-size: 14px; line-height: 1.3; }
+      .sl-length { font-size: 13px; }
+      .sl-length::before, .sl-num { display: none; }
+      .sl-tools { grid-area: 1 / 3; flex-direction: row; gap: 0; }
+      .sl-tools .sl-play { width: 44px; height: 44px; --sl-size: 18px; }
+      .sl-tools .sl-add { --sl-size: 21px; }
+      .sl-footer { padding-top: 12px; }
+    }
+    @media (max-width: 364px) {
+      .sl-nav .sl-next { padding: 0; }
+      .sl-next .sl-next-word { display: none; }
+      .sl-actions { gap: 4px; }
+      .sl-actions .sl-resume { font-size: 17px; gap: 6px; }
+      .sl-actions .sl-speed { min-width: 53px; font-size: 15px; }
+      .sl-tile { column-gap: 7px; grid-template-columns: 60px minmax(0, 1fr) auto; }
+      .sl-name { font-size: 16px; }
+    }
+  </style>
+</head>
+<body class="sl-body">
+  <div class="sl-wrap">
+    <header class="sl-header">
+      <div class="sl-brand">
+        <svg viewBox="0 0 50 44" aria-hidden="true">
+          <g transform="rotate(12 30 22)">
+            <rect x="13" y="4" width="33" height="33" rx="2" fill="var(--ink)"/>
+            <circle cx="29.5" cy="20.5" r="12" stroke="var(--bg)" stroke-width="1.6" fill="none"/>
+          </g>
+          <g transform="rotate(-9 20 24)">
+            <rect x="3" y="7" width="34" height="34" rx="2" fill="var(--accent)" stroke="var(--bg)" stroke-width="2"/>
+            <circle cx="20" cy="24" r="10" fill="var(--on-accent)"/>
+            <circle cx="20" cy="24" r="3.5" fill="var(--accent)"/>
+          </g>
+        </svg>
+        Podbud
+      </div>
+      <nav class="sl-nav" aria-label="Listening tools">
+        <button class="sl-next" data-view="queue" aria-label="Up next"><span class="sl-icon" data-icon="queue" aria-hidden="true"></span><span class="sl-next-word">Up next</span></button>
+        <button class="sl-round" data-view="search" aria-label="Search"><span class="sl-icon" data-icon="search" aria-hidden="true"></span></button>
+        <button class="sl-round" data-view="settings" aria-label="Settings"><span class="sl-icon" data-icon="settings" aria-hidden="true"></span></button>
+      </nav>
+    </header>
+    <main>
+      <section class="sl-now" data-player-slot aria-labelledby="sl-current">
+        <button class="sl-turntable" data-view="player" aria-label="Open episode player">
+          <svg class="sl-record" viewBox="0 0 320 320" aria-hidden="true">
+            <circle cx="160" cy="160" r="159" fill="var(--sl-vinyl)" stroke="var(--sl-rim)" stroke-width="2"/>
+            <g transform="translate(160 160)" class="sl-grooves">
+              <circle r="155" stroke-width="2"/><circle r="150"/><circle r="147"/><circle r="143"/><circle r="140"/>
+              <circle r="136"/><circle r="132"/><circle r="128"/><circle r="125"/><circle r="121"/>
+              <circle r="114"/><circle r="111"/><circle r="107"/><circle r="103"/><circle r="99"/><circle r="96"/>
+              <circle r="89"/><circle r="86"/><circle r="82"/><circle r="79"/><circle r="76"/><circle r="73"/><circle r="68"/>
+              <circle r="58" stroke-width="2"/>
+            </g>
+            <g fill="var(--sl-glint)">
+              <path opacity=".08" d="M160 160 202 11A155 155 0 0 1 290 76Z"/>
+              <path opacity=".09" d="M160 160 231 22A155 155 0 0 1 267 48Z"/>
+              <path opacity=".06" d="M160 160 310 199A155 155 0 0 1 254 283Z"/>
+              <path opacity=".05" d="M160 160 302 222A155 155 0 0 1 292 241Z"/>
+            </g>
+            <circle cx="160" cy="160" r="52" fill="var(--sl-label)"/>
+            <path d="M108 160a52 52 0 0 0 104 0Z" fill="var(--sl-ivory)"/>
+            <circle cx="160" cy="160" r="13" fill="var(--sl-vinyl)"/>
+            <circle cx="160" cy="160" r="4.5" fill="var(--sl-ivory)"/>
+          </svg>
+          <span class="sl-jacket"><img data-bind="cover" src="../assets/cars.svg" alt=""></span>
+        </button>
+        <div class="sl-info">
+          <p class="sl-show" data-bind="show">This American Life</p>
+          <h1 class="sl-title" id="sl-current" data-bind="title">129 Cars</h1>
+          <div class="sl-timeline">
+            <div class="sl-scrub">
+              <progress class="sl-progress" data-bind="progress" value="1122" max="3600" aria-label="Episode progress"></progress>
+              <input class="sl-range" type="range" data-seek aria-label="Seek in episode" min="0" max="3600" value="1122">
+            </div>
+            <div class="sl-time"><span data-bind="position">18:42</span><span data-bind="remaining">41 min left</span></div>
+          </div>
+          <div class="sl-actions">
+            <button class="sl-resume" data-action="toggle"><span class="sl-icon" data-bind="playIcon" aria-hidden="true"></span><span data-bind="playLabel">Resume</span></button>
+            <button class="sl-skip" data-action="back" aria-label="Skip back"><span class="sl-icon" data-icon="back" aria-hidden="true"></span></button>
+            <button class="sl-skip" data-action="forward" aria-label="Skip forward"><span class="sl-icon" data-icon="forward" aria-hidden="true"></span></button>
+            <button class="sl-speed" data-view="speed" aria-label="Playback speed"><span data-bind="speed">1.3×</span></button>
+          </div>
+        </div>
+      </section>
+      <section class="sl-pins" aria-labelledby="sl-pinned">
+        <div class="sl-section-head">
+          <h2 id="sl-pinned">Pinned shows</h2>
+          <button class="sl-library" data-view="library">Library<span class="sl-icon" data-icon="chevron" aria-hidden="true"></span></button>
+        </div>
+        <div class="sl-gallery">
+          <article class="sl-tile">
+            <button class="sl-detail" data-detail="morning">
+              <span class="sl-jacket"><img src="../assets/morning.svg" alt=""></span>
+              <span class="sl-caption"><span class="sl-name">Daybreak</span><span class="sl-episode">The city before six</span><span class="sl-length">24 min</span></span>
+            </button>
+            <div class="sl-tools">
+              <span class="sl-num" aria-hidden="true">01</span>
+              <button class="sl-add" data-queue="morning" aria-label="Queue The city before six"><span class="sl-icon" data-icon="plus" aria-hidden="true"></span></button>
+              <button class="sl-play" data-play="morning" aria-label="Play The city before six"><span class="sl-icon" data-icon="play" aria-hidden="true"></span></button>
+            </div>
+          </article>
+          <article class="sl-tile">
+            <button class="sl-detail" data-detail="field">
+              <span class="sl-jacket"><img src="../assets/field.svg" alt=""></span>
+              <span class="sl-caption"><span class="sl-name">Fieldwork</span><span class="sl-episode">A map made by ear</span><span class="sl-length">38 min</span></span>
+            </button>
+            <div class="sl-tools">
+              <span class="sl-num" aria-hidden="true">02</span>
+              <button class="sl-add" data-queue="field" aria-label="Queue A map made by ear"><span class="sl-icon" data-icon="plus" aria-hidden="true"></span></button>
+              <button class="sl-play" data-play="field" aria-label="Play A map made by ear"><span class="sl-icon" data-icon="play" aria-hidden="true"></span></button>
+            </div>
+          </article>
+          <article class="sl-tile">
+            <button class="sl-detail" data-detail="long">
+              <span class="sl-jacket"><img src="../assets/long.svg" alt=""></span>
+              <span class="sl-caption"><span class="sl-name">The Long View</span><span class="sl-episode">The work of noticing</span><span class="sl-length">52 min</span></span>
+            </button>
+            <div class="sl-tools">
+              <span class="sl-num" aria-hidden="true">03</span>
+              <button class="sl-add" data-queue="long" aria-label="Queue The work of noticing"><span class="sl-icon" data-icon="plus" aria-hidden="true"></span></button>
+              <button class="sl-play" data-play="long" aria-label="Play The work of noticing"><span class="sl-icon" data-icon="play" aria-hidden="true"></span></button>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+    <footer class="sl-footer"><a class="sl-index" href="../index.html">All designs</a></footer>
+  </div>
+</body>
+</html>

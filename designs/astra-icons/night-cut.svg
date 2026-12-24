@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Podbud — Night Cut</title>
+  <defs>
+    <linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="211" y1="118" x2="370" y2="394">
+      <stop stop-color="#ff8a16"/>
+      <stop offset=".46" stop-color="#ff5116"/>
+      <stop offset="1" stop-color="#ff2046"/>
+    </linearGradient>
+  </defs>
+  <path fill="#100c1c" d="M0 0H512V512H0Z"/>
+  <path fill="url(#ink)" d="M73 201 234 108C298 71 373 89 409 151S423 288 359 325L306 355.6 336 407.6 202 437 119 293.2 243 255Q318 231.8 280 166L110 264.1Z"/>
+</svg>

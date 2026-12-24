@@ -1,0 +1,17 @@
+{
+  "name": "podbud",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node server/index.mjs",
+    "test": "node --test",
+    "test:media-resume": "node app/tests/media-resume.browser.mjs"
+  },
+  "dependencies": {
+    "saxes": "^6.0.0"
+  }
+}

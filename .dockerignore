@@ -1,0 +1,15 @@
+**
+!package.json
+!package-lock.json
+!server/
+!server/*.mjs
+server/*.test.mjs
+!app/
+!app/**
+app/tests/
+!assets/
+!assets/*.css
+!assets/*.svg
+!assets/prototype.js
+!designs/
+!designs/*.html

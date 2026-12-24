@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Podbud — Edition</title>
+  <link rel="stylesheet" href="../assets/prototype.css">
+  <script defer src="../assets/prototype.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f8f3e8;
+      --paper: #fffbf3;
+      --ink: #231e19;
+      --muted: #64584d;
+      --line: #b9ac99;
+      --accent: #831d2d;
+      --on-accent: #fff9ed;
+      --ed-faint: #a79a87;
+      --ed-active: #631321;
+      --ed-clear: transparent;
+      --ed-serif: Georgia, 'Times New Roman', serif;
+      --ed-display: 'Times New Roman', Times, serif;
+      --ed-sans: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      --ed-gutter: clamp(16px, 5vw, 80px);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --bg: #1c1917;
+        --paper: #28231f;
+        --ink: #f6eddd;
+        --muted: #c6b8a6;
+        --line: #62564a;
+        --accent: #f19a9e;
+        --on-accent: #301119;
+        --ed-faint: #847567;
+        --ed-active: #ffc0bd;
+      }
+    }
+    .ed-body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--ed-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    .ed-page, .ed-page * { box-sizing: border-box; }
+    .ed-page {
+      max-width: 1240px;
+      margin-inline: auto;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: max(24px, env(safe-area-inset-bottom, 0px));
+    }
+    .ed-inset {
+      padding-left: max(var(--ed-gutter), env(safe-area-inset-left, 0px));
+      padding-right: max(var(--ed-gutter), env(safe-area-inset-right, 0px));
+    }
+    .ed-page :is(h1,h2,h3) { margin: 0; }
+    .ed-page :is(button,a) {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      appearance: none;
+      background: var(--ed-clear);
+      color: inherit;
+      font: inherit;
+      text-decoration: none;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .ed-page :is(button,a,input):focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+    .ed-page :is(button,a):active { color: var(--accent); }
+    .ed-page img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+    .ed-page .ed-icon {
+      width: var(--ed-icon-size, 21px);
+      height: var(--ed-icon-size, 21px);
+      display: inline-grid;
+      place-items: center;
+      flex: none;
+    }
+    .ed-icon svg { display: block; width: 100%; height: 100%; }
+    .ed-masthead {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      min-height: 72px;
+      border-bottom: 4px double var(--ink);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .ed-masthead .ed-return {
+      justify-self: start;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .ed-return svg { width: 16px; height: 16px; }
+    .ed-name {
+      display: flex;
+      align-items: center;
+      gap: .12em;
+      font: bold clamp(32px, 9.5vw, 44px)/1 var(--ed-display);
+      letter-spacing: -.071em;
+      padding-right: .07em;
+    }
+    .ed-mark { width: .89em; height: .88em; color: var(--accent); }
+    .ed-utilities { display: flex; justify-self: end; margin-right: -9px; }
+    .ed-search-word, .ed-next-word { display: none; }
+    .ed-spread {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 32%;
+      grid-template-areas: 'lead art' 'time time' 'actions actions';
+      column-gap: 12px;
+      row-gap: 14px;
+      align-items: center;
+      padding-block: 20px 22px;
+    }
+    .ed-lead { grid-area: lead; min-width: 0; }
+    .ed-source {
+      display: block;
+      color: var(--accent);
+      font: 700 clamp(10px, 2.8vw, 12px)/1.35 var(--ed-sans);
+      letter-spacing: .115em;
+      text-transform: uppercase;
+    }
+    .ed-lead .ed-source { margin: 0 0 8px 2px; }
+    .ed-lead .ed-title {
+      font: bold clamp(42px, 13.45vw, 90px)/.96 var(--ed-display);
+      letter-spacing: -.065em;
+      margin-left: -.046em;
+      text-wrap: balance;
+      overflow-wrap: anywhere;
+    }
+    .ed-title .ed-headline {
+      display: block;
+      width: 100%;
+      text-align: left;
+      letter-spacing: inherit;
+      text-wrap: inherit;
+    }
+    .ed-spread .ed-art {
+      grid-area: art;
+      display: block;
+      width: 100%;
+      padding: 4px;
+      border: 1px solid var(--ink);
+      background: var(--paper);
+    }
+    .ed-art img { outline: 1px solid var(--ink); outline-offset: -1px; }
+    .ed-timeline { grid-area: time; min-width: 0; }
+    .ed-sound {
+      position: relative;
+      height: 44px;
+      display: flex;
+      align-items: center;
+    }
+    .ed-engraving {
+      display: block;
+      width: 100%;
+      height: 90%;
+      background: var(--ed-faint);
+      --ed-cut: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 56' preserveAspectRatio='none'%3E%3Cpath stroke='currentColor' stroke-width='2.2' d='M2 24v8M6 20v16M10 23v10M14 16v24M18 22v12M22 12v32M26 6v44M30 14v28M34 9v38M38 19v18M42 15v26M46 21v14M50 24v8M54 18v20M58 12v32M62 17v22M66 4v48M70 10v36M74 2v52M78 9v38M82 15v26M86 7v42M90 14v28M94 18v20M98 22v12M102 19v18M106 24v8M110 22v12M114 25v6M118 19v18M122 22v12M126 16v24M130 10v36M134 17v22M138 8v40M142 14v28M146 21v14M150 16v24M154 23v10M158 14v28M162 19v18M166 11v34M170 8v40M174 15v26M178 4v48M182 10v36M186 17v22M190 8v40M194 13v30M198 18v20M202 20v16M206 16v24M210 9v38M214 20v16M218 14v28M222 22v12M226 24v8M230 18v20M234 22v12M238 25v6M242 24v8M246 19v18M250 24v8M254 17v22M258 11v34M262 18v20M266 13v30M270 6v44M274 11v34M278 1v54M282 9v38M286 15v26M290 7v42M294 16v24M298 20v16M302 13v30M306 17v22M310 11v34M314 19v18M318 24v8M322 21v14M326 24v8M330 18v20M334 20v16M338 15v26M342 8v40M346 14v28M350 5v46M354 12v32M358 16v24M362 10v36M366 19v18M370 14v28M374 18v20M378 22v12M382 18v20M386 25v6M390 22v12M394 24v8M398 25v6M402 22v12M406 17v22M410 21v14M414 12v32M418 15v26M422 6v44M426 14v28M430 9v38M434 18v20M438 21v14M442 14v28M446 18v20M450 10v36M454 5v46M458 12v32M462 1v54M466 9v38M470 6v44M474 15v26M478 10v36M482 19v18M486 15v26M490 20v16M494 24v8M498 21v14M502 25v6M506 20v16M510 24v8M514 15v26M518 21v14M522 13v30M526 7v42M530 14v28M534 11v34M538 19v18M542 14v28M546 21v14M550 17v22M554 24v8M558 18v20M562 15v26M566 10v36M570 19v18M574 13v30M578 18v20M582 21v14M586 17v22M590 23v10M594 20v16M598 24v8'/%3E%3C/svg%3E");
+      -webkit-mask: var(--ed-cut) center / 100% 100% no-repeat;
+      mask: var(--ed-cut) center / 100% 100% no-repeat;
+    }
+    .ed-engraving progress {
+      appearance: none;
+      display: block;
+      width: 100%;
+      height: 100%;
+      color: var(--accent);
+      background: var(--ed-faint);
+      border: none;
+      border-radius: 0;
+    }
+    .ed-engraving progress::-webkit-progress-bar { background: var(--ed-faint); }
+    .ed-engraving progress::-webkit-progress-value { background: var(--accent); }
+    .ed-engraving progress::-moz-progress-bar { background: var(--accent); }
+    .ed-sound .ed-seek {
+      position: absolute;
+      inset: 0;
+      appearance: none;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: var(--ed-clear);
+      cursor: pointer;
+      --ed-head: 44px;
+    }
+    .ed-seek::-webkit-slider-runnable-track { background: var(--ed-clear); }
+    .ed-seek::-moz-range-track { background: var(--ed-clear); }
+    .ed-seek::-webkit-slider-thumb {
+      appearance: none;
+      width: 4px;
+      height: var(--ed-head);
+      background: var(--accent);
+      border-radius: 0;
+      box-shadow: 0 0 0 2px var(--bg);
+    }
+    .ed-seek::-moz-range-thumb {
+      width: 4px;
+      height: var(--ed-head);
+      border: 0;
+      background: var(--accent);
+      border-radius: 0;
+      box-shadow: 0 0 0 2px var(--bg);
+    }
+    .ed-times {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+    .ed-elapsed { color: var(--accent); font-weight: 700; }
+    .ed-actions {
+      grid-area: actions;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .ed-actions .ed-resume {
+      min-height: 52px;
+      gap: 7px;
+      width: min(43%, 190px);
+      margin-right: 5px;
+      padding: 0 8px;
+      color: var(--on-accent);
+      background: var(--accent);
+      border-radius: 3px;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -.025em;
+      --ed-icon-size: 20px;
+    }
+    .ed-actions .ed-resume:active { background: var(--ed-active); color: var(--on-accent); }
+    .ed-actions .ed-skip { --ed-icon-size: 25px; }
+    .ed-actions .ed-speed { min-width: 48px; font-variant-numeric: tabular-nums; }
+    .ed-actions .ed-next { --ed-icon-size: 23px; margin-right: -6px; }
+    .ed-pins { border-top: 2px solid var(--ink); }
+    .ed-section {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-block: 6px;
+      border-bottom: 1px solid var(--line);
+    }
+    .ed-section h2 {
+      font: bold italic clamp(29px, 7.8vw, 38px)/1.1 var(--ed-display);
+      letter-spacing: -.045em;
+    }
+    .ed-section .ed-library {
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 14px;
+      gap: 6px;
+      --ed-icon-size: 17px;
+    }
+    .ed-stories { border-bottom: 1px solid var(--ink); }
+    .ed-story {
+      --ed-thumb: clamp(70px, 22vw, 108px);
+      --ed-gap: clamp(13px, 4vw, 24px);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 15px 0 9px calc(var(--ed-thumb) + var(--ed-gap));
+      min-height: calc(var(--ed-thumb) + 30px);
+    }
+    .ed-story + .ed-story { border-top: 1px solid var(--line); }
+    .ed-story .ed-summary {
+      display: block;
+      width: 100%;
+      text-align: left;
+    }
+    .ed-summary .ed-thumb {
+      position: absolute;
+      width: var(--ed-thumb);
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      outline: 1px solid var(--ink);
+      outline-offset: -1px;
+    }
+    .ed-story-title {
+      display: block;
+      margin-top: 4px;
+      font: bold clamp(21px, 5.6vw, 28px)/1.06 var(--ed-display);
+      letter-spacing: -.033em;
+      text-wrap: balance;
+    }
+    .ed-byline {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      color: var(--muted);
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+    .ed-byline .ed-play {
+      gap: 5px;
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 14px;
+      --ed-icon-size: 15px;
+    }
+    .ed-byline .ed-add { margin-left: auto; margin-right: -7px; color: var(--ink); }
+    @media (max-width: 359px) {
+      .ed-masthead .ed-return { gap: 3px; font-size: 12px; }
+      .ed-masthead .ed-return svg { width: 12px; }
+      .ed-name { font-size: 30px; }
+      .ed-name .ed-mark { display: none; }
+      .ed-actions .ed-resume { font-size: 15px; gap: 4px; --ed-icon-size: 17px; }
+      .ed-spread { column-gap: 8px; }
+      .ed-lead .ed-source { letter-spacing: .075em; }
+    }
+    @media (min-width: 560px) {
+      .ed-actions .ed-next { gap: 9px; margin-right: 0; }
+      .ed-next-word { display: inline; }
+      .ed-spread { row-gap: 22px; padding-block: 26px; }
+      .ed-masthead { min-height: 85px; }
+      .ed-masthead .ed-return { font-size: 14px; gap: 9px; }
+      .ed-utilities { gap: 12px; }
+      .ed-utilities .ed-search { gap: 8px; }
+      .ed-search-word { display: inline; }
+      .ed-actions .ed-skip { width: 54px; --ed-icon-size: 28px; }
+      .ed-lead .ed-source { font-size: 14px; }
+    }
+    @media (min-width: 760px) {
+      .ed-masthead { min-height: clamp(86px, 7.3vw, 104px); }
+      .ed-name { font-size: clamp(48px, 4.35vw, 62px); }
+      .ed-spread {
+        grid-template-columns: minmax(0, 1fr) 34%;
+        grid-template-areas: 'lead art' 'time art' 'actions art';
+        grid-template-rows: auto auto auto;
+        column-gap: clamp(36px, 5vw, 80px);
+        row-gap: clamp(18px, 1.6vw, 24px);
+        padding-block: clamp(26px, 2.45vw, 36px);
+      }
+      .ed-spread .ed-art { padding: 7px; }
+      .ed-lead .ed-title { font-size: min(10.8vw, 150px); }
+      .ed-lead .ed-source {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-size: clamp(13px, 1.08vw, 16px);
+        letter-spacing: .15em;
+        margin: 0 0 13px 4px;
+      }
+      .ed-lead .ed-source::before { content: ''; width: 2.4em; height: 2px; background: var(--accent); }
+      .ed-sound { height: clamp(44px, 4vw, 60px); }
+      .ed-sound .ed-seek { --ed-head: clamp(44px, 4vw, 60px); }
+      .ed-times { font-size: 14px; margin-top: 9px; }
+      .ed-actions { justify-content: flex-start; gap: clamp(3px, 1vw, 14px); }
+      .ed-actions .ed-resume { width: min(30%, 206px); min-height: clamp(52px, 4.5vw, 64px); font-size: clamp(17px, 1.45vw, 21px); }
+      .ed-actions .ed-next { margin-left: auto; }
+      .ed-actions .ed-speed { font-size: 17px; }
+      .ed-section { padding-block: 13px; }
+    }
+    @media (min-width: 980px) {
+      .ed-stories {
+        --ed-column-gap: clamp(34px, 3.8vw, 56px);
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--ed-column-gap);
+        padding-block: 24px;
+      }
+      .ed-story {
+        --ed-thumb: clamp(86px, 8.75vw, 120px);
+        --ed-gap: clamp(14px, 1.35vw, 20px);
+        padding-block: 0;
+        justify-content: flex-start;
+        min-height: var(--ed-thumb);
+      }
+      .ed-story + .ed-story { border: none; }
+      .ed-story + .ed-story::before {
+        content: '';
+        position: absolute;
+        inset-block: 0;
+        left: calc(var(--ed-column-gap) / -2);
+        width: 1px;
+        background: var(--line);
+      }
+      .ed-story .ed-thumb { top: 0; transform: none; }
+      .ed-story-title { font-size: clamp(23px, 2.03vw, 30px); margin-top: 7px; }
+      .ed-story .ed-source { font-size: clamp(10px, .82vw, 12px); }
+      .ed-byline { margin-top: auto; }
+      .ed-actions .ed-resume { margin-right: 12px; gap: 12px; --ed-icon-size: 23px; }
+      .ed-actions .ed-speed { margin-left: 8px; padding-inline: 12px; }
+    }
+    @media (hover: hover) {
+      .ed-page :is(button,a):hover { color: var(--accent); }
+      .ed-actions .ed-resume:hover { background: var(--ed-active); color: var(--on-accent); }
+      .ed-page .ed-art:hover { border-color: var(--accent); outline: 1px solid var(--accent); }
+      .ed-page :is(.ed-library,.ed-play):hover { text-decoration: underline; text-underline-offset: 4px; }
+    }
+  </style>
+</head>
+<body class="ed-body">
+  <div class="ed-inset">
+    <div class="ed-page">
+      <header class="ed-masthead">
+        <a class="ed-return" href="../index.html">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 10H3m6-6-6 6 6 6"/></svg>
+          Designs
+        </a>
+        <h1 class="ed-name">
+          <svg class="ed-mark" viewBox="0 0 48 46" fill="currentColor" aria-hidden="true">
+            <path d="M4 24v-3C4 10 12.7 1 24 1s20 9 20 20v3h-3v-3a17 17 0 0 0-34 0v3z"/>
+            <path d="M6 20H4c-2 0-3 2-3 4v9c0 2 1 4 3 4h2zm36 0h2c2 0 3 2 3 4v9c0 2-1 4-3 4h-2zM9 15c5 .2 9.8 2.5 13.5 6v20C19 37.9 14.1 36 9 36zm30 0c-5 .2-9.8 2.5-13.5 6v20C29 37.9 33.9 36 39 36z"/>
+            <path d="M8 39c5 0 10.5 1.6 14 5H8zm32 0c-5 0-10.5 1.6-14 5h14z"/>
+          </svg>
+          Podbud
+        </h1>
+        <nav class="ed-utilities" aria-label="Tools">
+          <button class="ed-search" data-view="search" aria-label="Search"><span class="ed-icon" data-icon="search" aria-hidden="true"></span><span class="ed-search-word">Search</span></button>
+          <button data-view="settings" aria-label="Settings"><span class="ed-icon" data-icon="settings" aria-hidden="true"></span></button>
+        </nav>
+      </header>
+      <main>
+        <section class="ed-spread" data-player-slot aria-label="Current episode">
+          <div class="ed-lead">
+            <span class="ed-source" data-bind="show">This American Life</span>
+            <h2 class="ed-title"><button class="ed-headline" data-view="player"><span data-bind="title">129 Cars</span></button></h2>
+          </div>
+          <button class="ed-art" data-view="player" aria-label="Open player"><img data-bind="cover" src="../assets/cars.svg" alt="" fetchpriority="high"></button>
+          <div class="ed-timeline">
+            <div class="ed-sound">
+              <span class="ed-engraving" aria-hidden="true"><progress data-bind="progress" value="1122" max="3600" aria-label="Episode progress"></progress></span>
+              <input class="ed-seek" type="range" data-seek aria-label="Seek in episode" min="0" max="3600" value="1122">
+            </div>
+            <div class="ed-times"><span class="ed-elapsed" data-bind="position">18:42</span><span data-bind="remaining">41 min left</span></div>
+          </div>
+          <div class="ed-actions">
+            <button class="ed-resume" data-action="toggle"><span class="ed-icon" data-bind="playIcon" aria-hidden="true"></span><span data-bind="playLabel">Resume</span></button>
+            <button class="ed-skip" data-action="back" aria-label="Skip back"><span class="ed-icon" data-icon="back" aria-hidden="true"></span></button>
+            <button class="ed-skip" data-action="forward" aria-label="Skip forward"><span class="ed-icon" data-icon="forward" aria-hidden="true"></span></button>
+            <button class="ed-speed" data-view="speed" aria-label="Playback speed"><span data-bind="speed">1.3×</span></button>
+            <button class="ed-next" data-view="queue" aria-label="Up next"><span class="ed-icon" data-icon="queue" aria-hidden="true"></span><span class="ed-next-word">Up next</span></button>
+          </div>
+        </section>
+        <section class="ed-pins" aria-labelledby="ed-pins-heading">
+          <header class="ed-section">
+            <h2 id="ed-pins-heading">Pinned shows</h2>
+            <button class="ed-library" data-view="library">Library<span class="ed-icon" data-icon="arrow" aria-hidden="true"></span></button>
+          </header>
+          <div class="ed-stories">
+            <article class="ed-story">
+              <h3><button class="ed-summary" data-detail="morning">
+                <img class="ed-thumb" src="../assets/morning.svg" alt="">
+                <span class="ed-source">Daybreak</span>
+                <span class="ed-story-title">The city before six</span>
+              </button></h3>
+              <div class="ed-byline">
+                <button class="ed-play" data-play="morning" aria-label="Play The city before six"><span class="ed-icon" data-icon="play" aria-hidden="true"></span>Play</button>
+                <span>24 min</span>
+                <button class="ed-add" data-queue="morning" aria-label="Queue The city before six"><span class="ed-icon" data-icon="plus" aria-hidden="true"></span></button>
+              </div>
+            </article>
+            <article class="ed-story">
+              <h3><button class="ed-summary" data-detail="field">
+                <img class="ed-thumb" src="../assets/field.svg" alt="">
+                <span class="ed-source">Fieldwork</span>
+                <span class="ed-story-title">A map made by ear</span>
+              </button></h3>
+              <div class="ed-byline">
+                <button class="ed-play" data-play="field" aria-label="Play A map made by ear"><span class="ed-icon" data-icon="play" aria-hidden="true"></span>Play</button>
+                <span>38 min</span>
+                <button class="ed-add" data-queue="field" aria-label="Queue A map made by ear"><span class="ed-icon" data-icon="plus" aria-hidden="true"></span></button>
+              </div>
+            </article>
+            <article class="ed-story">
+              <h3><button class="ed-summary" data-detail="long">
+                <img class="ed-thumb" src="../assets/long.svg" alt="">
+                <span class="ed-source">The Long View</span>
+                <span class="ed-story-title">The work of noticing</span>
+              </button></h3>
+              <div class="ed-byline">
+                <button class="ed-play" data-play="long" aria-label="Play The work of noticing"><span class="ed-icon" data-icon="play" aria-hidden="true"></span>Play</button>
+                <span>52 min</span>
+                <button class="ed-add" data-queue="long" aria-label="Queue The work of noticing"><span class="ed-icon" data-icon="plus" aria-hidden="true"></span></button>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<title>Podbud concept 4: Fold</title>
+<path fill="#ad3528" d="M0 0h512v512H0z"/>
+<path fill="#ffefcc" fill-rule="evenodd" d="M169 116h130l76 76v165c0 19-17 28-33 20l-86-45-86 45c-16 8-33-1-33-20V148c0-18 14-32 32-32Zm70 89c-8-5-16-1-16 8v77c0 9 8 13 16 8l61-38c8-5 8-13 0-18l-61-37Z"/>
+<path fill="#e9a475" d="M299 116v54c0 12 10 22 22 22h54z"/>
+</svg>

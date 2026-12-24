@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Earshot — Podbud</title>
+  <defs>
+    <radialGradient id="fold" gradientUnits="userSpaceOnUse" cx="266" cy="220" r="136">
+      <stop offset="0.4853" stop-color="#ff1859"/>
+      <stop offset="0.67" stop-color="#ff5916"/>
+      <stop offset="0.86" stop-color="#ffbc0d"/>
+      <stop offset="1" stop-color="#f2ff19"/>
+    </radialGradient>
+  </defs>
+  <path fill="#3514e6" d="M0 0H512V512H0Z"/>
+  <path fill="#f2ff19" d="
+    M113.277 239.787
+    A154 154 0 1 1 374.894 328.894
+    L295.782 408.007
+    A110 110 0 0 1 140.218 252.444
+    L219.331 173.331
+    A66 66 0 1 1 215.282 262.233
+    L182.645 294.870
+    A50 50 0 0 0 253.355 365.581
+    L332.468 286.468
+    A94 94 0 0 0 199.532 153.532Z"/>
+  <path fill="url(#fold)" d="
+    M218 440.225
+    A110 110 0 0 1 140.218 252.444
+    L219.331 173.331
+    A66 66 0 0 0 215.282 262.233
+    L182.645 294.870
+    A50 50 0 0 0 218 380.225Z"/>
+</svg>

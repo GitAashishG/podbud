@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<title>Podbud concept 3: Stereo</title>
+<path fill="#291b30" d="M0 0h512v512H0z"/>
+<rect x="99" y="150" width="314" height="212" rx="34" fill="#fbeacf"/>
+<path d="M116 170h280v96H116z" fill="#f3957a"/>
+<rect x="156" y="202" width="200" height="57" rx="28.5" fill="#291b30"/>
+<g fill="#fbeacf"><circle cx="186" cy="230.5" r="17"/><circle cx="326" cy="230.5" r="17"/></g>
+<path d="M210 230.5h92" stroke="#f3957a" stroke-width="7" stroke-linecap="round"/>
+<path d="m155 362 17-52h168l17 52z" fill="#d2aa84"/>
+<circle cx="187" cy="337" r="5" fill="#432839"/><circle cx="325" cy="337" r="5" fill="#432839"/>
+</svg>
